@@ -11,5 +11,7 @@ data/generated/*
 *.pyc
 .pytest_cache/
 backend/.venv/
+*.egg-info/
+backend/*.egg-info/
 frontend/coverage/
 *.db
