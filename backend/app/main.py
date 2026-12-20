@@ -1,13 +1,35 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect
 
-app = FastAPI(title="cloudweave")
+from app.db import Base, engine
+from app import models  # noqa: F401
+
+
+def ensure_cw_tables() -> None:
+    inspector = inspect(engine)
+    existing = set(inspector.get_table_names())
+    for table in Base.metadata.sorted_tables:
+        if table.name.startswith("cw_") and table.name not in existing:
+            table.create(bind=engine)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    ensure_cw_tables()
+    yield
+
+
+app = FastAPI(title="cloudweave", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 @app.get("/api/health")
 def health():
