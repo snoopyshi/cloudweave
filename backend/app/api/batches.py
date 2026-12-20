@@ -110,6 +110,12 @@ def load_batch(db: Session, batch_id: int) -> Batch | None:
     )
 
 
+@router.get("/api/batches")
+def list_batches(db: Session = Depends(get_db)):
+    batches = db.query(Batch).order_by(Batch.created_at.desc(), Batch.id.desc()).all()
+    return [serialize_batch_summary(batch) for batch in batches]
+
+
 @router.post("/api/batches")
 async def create_batch(
     background_tasks: BackgroundTasks,
