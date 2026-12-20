@@ -14,5 +14,7 @@ backend/.venv/
 *.egg-info/
 backend/*.egg-info/
 frontend/coverage/
+frontend/tsconfig.tsbuildinfo
+*.tsbuildinfo
 *.db
 backend/tests/.tmp/

@@ -8,10 +8,17 @@ import {
 } from "../api";
 import StatusBadge from "../components/StatusBadge";
 
-type BatchLike = Partial<BatchDetail> & {
+type BatchLike = {
   id: number;
   subject_name: string;
   status: string;
+  promo_type?: string;
+  requested_count?: number;
+  core_message?: string;
+  audience?: string;
+  visual_brief?: string;
+  references?: BatchDetail["references"];
+  topics?: BatchDetail["topics"];
   posts?: Array<{ id: number; title: string; status: string }>;
 };
 

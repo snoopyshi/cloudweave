@@ -148,7 +148,8 @@ function PostReviewLoader() {
 
   async function load() {
     try {
-      setPost(await fetchPost(postId));
+      const data = await fetchPost(postId);
+      setPost(data);
       setError("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "加载失败");
@@ -156,7 +157,28 @@ function PostReviewLoader() {
   }
 
   useEffect(() => {
-    load();
+    let timer: number | undefined;
+    let cancelled = false;
+
+    async function poll() {
+      try {
+        const data = await fetchPost(postId);
+        if (cancelled) return;
+        setPost(data);
+        setError("");
+        if (data.status === "redoing" || data.status === "generating") {
+          timer = window.setTimeout(poll, 2000);
+        }
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "加载失败");
+      }
+    }
+
+    poll();
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+    };
   }, [postId]);
 
   if (error) return <p className="error-text">{error}</p>;
