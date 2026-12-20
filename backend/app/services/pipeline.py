@@ -3,6 +3,7 @@ from app.ai.images import generate_post_images
 from app.ai.topics import generate_topics
 from app.db import SessionLocal
 from app.models import Batch, Post, PostImage, ReferenceImage, Topic
+from app.services.review import refresh_batch_status, replace_post_images
 
 
 def run_batch(batch_id: int) -> None:
@@ -57,5 +58,46 @@ def _run_batch(batch_id: int, db) -> None:
             post.status = "failed"
             post.error_message = str(exc)
         db.commit()
-    batch.status = "pending_review"
+    refresh_batch_status(db, batch_id)
     db.commit()
+
+
+def run_redo(post_id: int, mode: str) -> None:
+    db = SessionLocal()
+    try:
+        _run_redo(post_id, mode, db)
+    finally:
+        db.close()
+
+
+def _run_redo(post_id: int, mode: str, db) -> None:
+    post = db.get(Post, post_id)
+    if post is None:
+        return
+    batch = db.get(Batch, post.batch_id)
+    topic_title = post.topic.title if post.topic else post.title
+    brief = _brief_from_batch(batch)
+    refs = [row.file_path for row in db.query(ReferenceImage).filter_by(batch_id=batch.id)]
+    try:
+        copy = {
+            "title": post.title,
+            "body": post.body,
+            "tags": [item for item in (post.tags or "").split(",") if item],
+        }
+        if mode in {"copy", "all"}:
+            copy = generate_copy(brief, topic_title)
+            post.title = copy["title"]
+            post.body = copy["body"]
+            post.tags = ",".join(copy["tags"])
+        if mode in {"images", "all"}:
+            images = generate_post_images(brief, topic_title, copy, batch.id, post.id, refs)
+            replace_post_images(db, post, images)
+        post.status = "pending_review"
+        post.error_message = ""
+    except Exception as exc:
+        post.status = "failed"
+        post.error_message = str(exc)
+    db.commit()
+    refresh_batch_status(db, batch.id)
+    db.commit()
+
