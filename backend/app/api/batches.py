@@ -2,11 +2,13 @@ from datetime import datetime
 from uuid import uuid4
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
+from fastapi.responses import Response
 from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_db
 from app.models import Batch, Post, ReferenceImage
 from app.services.brief import validate_brief
+from app.services.export import build_batch_zip
 from app.services.pipeline import run_batch
 from app.services.storage import save_upload
 
@@ -173,3 +175,20 @@ def get_batch(batch_id: int, db: Session = Depends(get_db)):
     if batch is None:
         raise HTTPException(status_code=404, detail="批次不存在")
     return serialize_batch_detail(batch)
+
+
+@router.get("/api/batches/{batch_id}/export")
+def export_batch(batch_id: int, db: Session = Depends(get_db)):
+    batch = load_batch(db, batch_id)
+    if batch is None:
+        raise HTTPException(status_code=404, detail="批次不存在")
+    approved = [post for post in batch.posts if post.status == "approved"]
+    if not approved:
+        raise HTTPException(status_code=400, detail="没有已通过的帖子，不能导出")
+    content = build_batch_zip(batch.id, list(batch.posts))
+    filename = f"batch-{batch.id}.zip"
+    return Response(
+        content=content,
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
