@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect
 
+from app.api.batches import router as batches_router
 from app.db import Base, engine
 from app import models  # noqa: F401
 
@@ -29,6 +30,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(batches_router)
 
 
 @app.get("/api/health")
