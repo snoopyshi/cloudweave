@@ -1,4 +1,8 @@
-from datetime import datetime
+from datetime import datetime, timezone
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -16,7 +20,7 @@ class Batch(Base):
     visual_brief: Mapped[str] = mapped_column(Text)
     requested_count: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(32), default="producing")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     references: Mapped[list["ReferenceImage"]] = relationship(back_populates="batch")
     topics: Mapped[list["Topic"]] = relationship(back_populates="batch")
     posts: Mapped[list["Post"]] = relationship(back_populates="batch")
@@ -73,5 +77,5 @@ class PostRevision(Base):
     body: Mapped[str] = mapped_column(Text)
     tags: Mapped[str] = mapped_column(Text)
     image_snapshot: Mapped[str] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     post: Mapped["Post"] = relationship(back_populates="revisions")
