@@ -1,0 +1,82 @@
+from datetime import datetime, timezone
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db import Base
+
+
+class Batch(Base):
+    __tablename__ = "cw_batch"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    promo_type: Mapped[str] = mapped_column(String(32))
+    subject_name: Mapped[str] = mapped_column(String(128))
+    core_message: Mapped[str] = mapped_column(Text)
+    audience: Mapped[str] = mapped_column(Text)
+    visual_brief: Mapped[str] = mapped_column(Text)
+    requested_count: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(32), default="producing")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    references: Mapped[list["ReferenceImage"]] = relationship(back_populates="batch")
+    topics: Mapped[list["Topic"]] = relationship(back_populates="batch")
+    posts: Mapped[list["Post"]] = relationship(back_populates="batch")
+
+
+class ReferenceImage(Base):
+    __tablename__ = "cw_reference_image"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    batch_id: Mapped[int] = mapped_column(ForeignKey("cw_batch.id"))
+    file_path: Mapped[str] = mapped_column(String(512))
+    original_name: Mapped[str] = mapped_column(String(255))
+    batch: Mapped["Batch"] = relationship(back_populates="references")
+
+
+class Topic(Base):
+    __tablename__ = "cw_topic"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    batch_id: Mapped[int] = mapped_column(ForeignKey("cw_batch.id"))
+    sort_order: Mapped[int] = mapped_column(Integer)
+    title: Mapped[str] = mapped_column(String(128))
+    batch: Mapped["Batch"] = relationship(back_populates="topics")
+
+
+class Post(Base):
+    __tablename__ = "cw_post"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    batch_id: Mapped[int] = mapped_column(ForeignKey("cw_batch.id"))
+    topic_id: Mapped[int] = mapped_column(ForeignKey("cw_topic.id"))
+    title: Mapped[str] = mapped_column(String(64), default="")
+    body: Mapped[str] = mapped_column(Text, default="")
+    tags: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(32), default="generating")
+    error_message: Mapped[str] = mapped_column(Text, default="")
+    batch: Mapped["Batch"] = relationship(back_populates="posts")
+    topic: Mapped["Topic"] = relationship()
+    images: Mapped[list["PostImage"]] = relationship(back_populates="post")
+    revisions: Mapped[list["PostRevision"]] = relationship(back_populates="post")
+
+
+class PostImage(Base):
+    __tablename__ = "cw_post_image"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    post_id: Mapped[int] = mapped_column(ForeignKey("cw_post.id"))
+    kind: Mapped[str] = mapped_column(String(16))
+    sort_order: Mapped[int] = mapped_column(Integer)
+    file_path: Mapped[str] = mapped_column(String(512))
+    post: Mapped["Post"] = relationship(back_populates="images")
+
+
+class PostRevision(Base):
+    __tablename__ = "cw_post_revision"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    post_id: Mapped[int] = mapped_column(ForeignKey("cw_post.id"))
+    title: Mapped[str] = mapped_column(String(64))
+    body: Mapped[str] = mapped_column(Text)
+    tags: Mapped[str] = mapped_column(Text)
+    image_snapshot: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    post: Mapped["Post"] = relationship(back_populates="revisions")

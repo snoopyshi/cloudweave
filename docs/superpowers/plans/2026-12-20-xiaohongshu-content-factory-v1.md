@@ -1,6 +1,6 @@
 # 织云第一版 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 做出可部署到服务器的织云第一版：按宣传类型批量生成小红书图文帖，审核后下载或导出，并保留历史。
 
@@ -93,7 +93,7 @@
 - Consumes: 无
 - Produces: `GET /api/health` 返回 `{"status":"ok","name":"cloudweave"}`；前端首页渲染「织云」
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 from fastapi.testclient import TestClient
@@ -106,12 +106,12 @@ def test_health():
     assert response.json() == {"status": "ok", "name": "cloudweave"}
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd backend && python -m pytest tests/test_health.py -v`
 Expected: FAIL with `ModuleNotFoundError` 或 `app.main` 不存在
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `backend/pyproject.toml`:
 
@@ -178,12 +178,12 @@ data/uploads/
 data/generated/
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd backend && python -m pytest tests/test_health.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add .gitignore README.md backend frontend
@@ -204,7 +204,7 @@ git commit -m "chore: scaffold cloudweave backend health check and frontend shel
 - Consumes: 无
 - Produces: `settings.database_url`、`settings.text_model`、`settings.image_model`、`settings.upload_dir`、`settings.generated_dir`；`get_db()` 产出 SQLAlchemy Session
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 from app.config import Settings
@@ -220,12 +220,12 @@ def test_settings_defaults(monkeypatch):
     assert settings.max_batch_size == 20
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd backend && python -m pytest tests/test_config.py -v`
 Expected: FAIL with `Settings` 未定义
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `.env.example`:
 
@@ -280,12 +280,12 @@ def get_db():
         db.close()
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd backend && python -m pytest tests/test_config.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add .env.example backend/app/config.py backend/app/db.py backend/tests/test_config.py
@@ -305,7 +305,7 @@ git commit -m "feat: load cloudweave settings and database session"
 - Consumes: `Base` from `app.db`
 - Produces: `Batch`、`ReferenceImage`、`Topic`、`Post`、`PostImage`、`PostRevision`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 from sqlalchemy import create_engine, inspect
@@ -327,12 +327,12 @@ def test_create_cw_tables_only():
     assert "sns_user" not in tables
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd backend && python -m pytest tests/test_models.py -v`
 Expected: FAIL with models 未定义
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `backend/app/models.py` 必须包含这些字段：
 
@@ -400,12 +400,12 @@ class PostRevision(Base):
 
 在 `backend/app/main.py` 启动时对测试以外的运行环境执行 `Base.metadata.create_all(engine)`。创建前先检查目标库，只创建缺失的 `cw_*` 表。
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd backend && python -m pytest tests/test_models.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/models.py backend/app/main.py backend/tests/test_models.py
@@ -425,7 +425,7 @@ git commit -m "feat: add cloudweave cw tables without touching sns_user"
 - Consumes: `settings.max_batch_size`
 - Produces: `validate_brief(payload: dict) -> dict`，失败抛 `ValueError`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 import pytest
@@ -454,12 +454,12 @@ def test_school_brief_does_not_require_product_fields():
     assert result["promo_type"] == "school"
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd backend && python -m pytest tests/test_brief.py -v`
 Expected: FAIL with `validate_brief` 未定义
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 ALLOWED_TYPES = {"product", "brand", "school", "topic"}
@@ -489,12 +489,12 @@ def validate_brief(payload: dict) -> dict:
     return cleaned
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd backend && python -m pytest tests/test_brief.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/schemas.py backend/app/services/brief.py backend/tests/test_brief.py
@@ -513,7 +513,7 @@ git commit -m "feat: validate typed production briefs"
 - Consumes: `settings.upload_dir`、`settings.generated_dir`
 - Produces: `save_upload(batch_id, filename, content) -> str`；`save_generated(batch_id, post_id, name, content) -> str`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 from pathlib import Path
@@ -526,12 +526,12 @@ def test_save_generated_writes_png(tmp_path, monkeypatch):
     assert "batch-1/post-2/cover.png" in path.replace("\\", "/")
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd backend && python -m pytest tests/test_storage.py -v`
 Expected: FAIL with `save_generated` 未定义
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 from pathlib import Path
@@ -552,12 +552,12 @@ def save_generated(batch_id: int, post_id: int, name: str, content: bytes) -> st
     return str(path)
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd backend && python -m pytest tests/test_storage.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/services/storage.py backend/tests/test_storage.py
@@ -576,7 +576,7 @@ git commit -m "feat: store uploads and generated images on local disk"
 - Consumes: `settings.text_model`、`settings.image_model`、`settings.litellm_api_key`、`settings.litellm_api_base`
 - Produces: `complete_json(prompt: str) -> dict`；`generate_image(prompt: str, reference_paths: list[str]) -> bytes`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 from app.ai.client import complete_json
@@ -594,12 +594,12 @@ def test_complete_json_parses_object(monkeypatch):
     assert complete_json("拆题") == {"topics": ["选题一"]}
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd backend && python -m pytest tests/test_ai_client.py -v`
 Expected: FAIL with `complete_json` 未定义
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 import json
@@ -646,12 +646,12 @@ def generate_image(prompt: str, reference_paths: list[str]) -> bytes:
 
 生成后由图片服务用 Pillow 裁成 1242×1660。
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd backend && python -m pytest tests/test_ai_client.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/ai/client.py backend/tests/test_ai_client.py
@@ -671,7 +671,7 @@ git commit -m "feat: wrap LiteLLM text and image calls"
 - Consumes: `complete_json(prompt: str) -> dict`
 - Produces: `generate_topics(brief: dict) -> list[str]`，长度必须等于 `requested_count`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 from app.ai.topics import generate_topics
@@ -692,12 +692,12 @@ def test_generate_topics_returns_requested_count(monkeypatch):
     assert topics == ["校园一日", "工作室日常", "作品展"]
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd backend && python -m pytest tests/test_topics.py -v`
 Expected: FAIL with `generate_topics` 未定义
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 from app.ai.client import complete_json
@@ -718,12 +718,12 @@ def generate_topics(brief: dict) -> list[str]:
     return topics
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd backend && python -m pytest tests/test_topics.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/ai/prompts.py backend/app/ai/topics.py backend/tests/test_topics.py
@@ -742,7 +742,7 @@ git commit -m "feat: generate distinct topics for a batch"
 - Consumes: `complete_json(prompt: str) -> dict`
 - Produces: `generate_copy(brief: dict, topic: str) -> dict`，键为 `title`、`body`、`tags`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 from app.ai.copywrite import generate_copy
@@ -761,12 +761,12 @@ def test_generate_copy_enforces_limits(monkeypatch):
     assert 5 <= len(result["tags"]) <= 8
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd backend && python -m pytest tests/test_copywrite.py -v`
 Expected: FAIL with `generate_copy` 未定义
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 from app.ai.client import complete_json
@@ -791,12 +791,12 @@ def generate_copy(brief: dict, topic: str) -> dict:
     return {"title": title, "body": body, "tags": tags}
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd backend && python -m pytest tests/test_copywrite.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/ai/copywrite.py backend/tests/test_copywrite.py
@@ -816,7 +816,7 @@ git commit -m "feat: generate xiaohongshu copy with length limits"
 - Produces: `generate_post_images(brief: dict, topic: str, copy: dict, batch_id: int, post_id: int, reference_paths: list[str]) -> list[dict]`
   返回 5 项：`kind` 为 `cover` 或 `card`，`sort_order` 从 0 到 4，`file_path` 为本地路径
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 from io import BytesIO
@@ -845,12 +845,12 @@ def test_generate_cover_and_four_cards(monkeypatch, tmp_path):
     assert saved.size == (1242, 1660)
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd backend && python -m pytest tests/test_images.py -v`
 Expected: FAIL with `generate_post_images` 未定义
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 from io import BytesIO
@@ -880,12 +880,12 @@ def generate_post_images(brief, topic, copy, batch_id, post_id, reference_paths)
     return results
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd backend && python -m pytest tests/test_images.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/ai/images.py backend/tests/test_images.py
@@ -906,7 +906,7 @@ git commit -m "feat: generate one cover and four cards per post"
 - Consumes: `validate_brief`、`generate_topics`、`generate_copy`、`generate_post_images`、`save_upload`
 - Produces: `POST /api/batches` 创建批次并启动生产；`GET /api/batches/{id}` 返回批次、选题、帖子状态
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 from fastapi.testclient import TestClient
@@ -932,12 +932,12 @@ def test_create_batch_starts_producing(monkeypatch):
     assert body["requested_count"] == 2
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd backend && python -m pytest tests/test_pipeline.py -v`
 Expected: FAIL with `/api/batches` 404
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `backend/app/services/pipeline.py`：
 
@@ -994,12 +994,12 @@ def _run_batch(batch_id: int, db) -> None:
 
 `POST /api/batches` 接收表单字段和可选多文件 `references`，调用 `validate_brief`，写入 `cw_batch` 和 `cw_reference_image`，再用 `BackgroundTasks.add_task(run_batch, batch.id)` 启动生产。`run_batch` 自己打开数据库会话，不复用请求里的 Session。
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd backend && python -m pytest tests/test_pipeline.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/services/pipeline.py backend/app/api/batches.py backend/app/main.py backend/tests/test_pipeline.py
@@ -1020,7 +1020,7 @@ git commit -m "feat: create batches and produce posts in the background"
 - Consumes: `Post`、`PostRevision`、`generate_copy`、`generate_post_images`
 - Produces: `POST /api/posts/{id}/approve`；`POST /api/posts/{id}/redo`，body 为 `{"mode":"copy"|"images"|"all"}`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 from app.services.review import can_approve
@@ -1031,12 +1031,12 @@ def test_failed_post_cannot_be_approved():
     assert can_approve("approved") is False
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd backend && python -m pytest tests/test_review.py -v`
 Expected: FAIL with `can_approve` 未定义
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 def can_approve(status: str) -> bool:
@@ -1048,12 +1048,12 @@ def can_redo(status: str) -> bool:
 
 重做时先把当前标题、正文、标签和图片路径写入 `cw_post_revision`，再按 mode 重生，完成后状态回到 `pending_review`。`approved` 返回 400。
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd backend && python -m pytest tests/test_review.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/services/review.py backend/app/api/posts.py backend/tests/test_review.py backend/app/main.py
@@ -1076,7 +1076,7 @@ git commit -m "feat: approve or redo posts and keep old drafts"
 - Consumes: 已通过帖子及其图片路径
 - Produces: `GET /api/posts/{id}/download`；`GET /api/batches/{id}/export` 返回 zip；`GET /api/files/{image_id}`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 from app.services.export import build_markdown
@@ -1089,12 +1089,12 @@ def test_markdown_only_includes_approved_posts():
     assert "#织云" in text
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd backend && python -m pytest tests/test_export.py -v`
 Expected: FAIL with `build_markdown` 未定义
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 def build_markdown(posts: list[dict]) -> str:
@@ -1118,12 +1118,12 @@ batch-{id}/01-标题/card-4.png
 
 未通过帖子不得进入 zip。没有任何已通过帖子时返回 400。
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd backend && python -m pytest tests/test_export.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/services/export.py backend/app/api/files.py backend/app/api/posts.py backend/app/api/batches.py backend/tests/test_export.py
@@ -1142,7 +1142,7 @@ git commit -m "feat: download approved posts and export batch zip"
 - Consumes: `cw_batch`、`cw_post`、`cw_post_revision`、`cw_reference_image`
 - Produces: `GET /api/batches` 按时间倒序返回历史；`GET /api/batches/{id}` 含需求、参考图、选题、当前稿、旧稿
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 from fastapi.testclient import TestClient
@@ -1155,12 +1155,12 @@ def test_history_lists_batches():
     assert isinstance(response.json(), list)
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd backend && python -m pytest tests/test_history.py -v`
 Expected: FAIL with 404 或返回结构不符
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `GET /api/batches` 返回：
 
@@ -1179,12 +1179,12 @@ Expected: FAIL with 404 或返回结构不符
 
 `GET /api/batches/{id}` 额外返回 `visual_brief`、`references`、`topics`、`posts`、每条帖子的 `revisions`。
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd backend && python -m pytest tests/test_history.py -v`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/api/batches.py backend/tests/test_history.py
@@ -1207,7 +1207,7 @@ git commit -m "feat: list batch history with briefs and revisions"
 - Consumes: `GET /api/health`、`GET /api/batches`
 - Produces: 侧栏含「生产批次 / 新建生产 / 历史库」，默认进入生产批次页
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -1227,12 +1227,12 @@ test("renders brand and nav", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd frontend && npm test -- --run src/App.test.tsx`
 Expected: FAIL with 找不到导航文案
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 按 Pixso 稿实现深色侧栏和暖纸背景。路由：
 
@@ -1242,12 +1242,12 @@ Expected: FAIL with 找不到导航文案
 - `/posts/:id` 帖子审核
 - `/history` 历史库
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd frontend && npm test -- --run src/App.test.tsx`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add frontend
@@ -1267,7 +1267,7 @@ git commit -m "feat: add cloudweave layout and routes"
 - Consumes: `POST /api/batches`
 - Produces: 按类型切换字段；提交成功后跳到 `/batches/{id}`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -1283,21 +1283,21 @@ test("switches fields by promo type", async () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd frontend && npm test -- --run src/pages/NewBatchPage.test.tsx`
 Expected: FAIL with 页面不存在
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 页面必须包含类型按钮：产品宣传、品牌宣传、学校或机构、其他主题。参考图可多选上传。必填为空时禁用「开始生产」。
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd frontend && npm test -- --run src/pages/NewBatchPage.test.tsx`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add frontend/src/pages/NewBatchPage.tsx frontend/src/pages/NewBatchPage.test.tsx frontend/src/api.ts
@@ -1317,7 +1317,7 @@ git commit -m "feat: add typed new batch form"
 - Consumes: `GET /api/batches`、`GET /api/batches/{id}`
 - Produces: 生产中显示进度；完成后显示待审列表和「导出已通过」
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -1334,21 +1334,21 @@ test("shows pending review action", async () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd frontend && npm test -- --run src/pages/BatchDetailPage.test.tsx`
 Expected: FAIL with 页面不存在
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 生产中每 2 秒刷新一次批次详情。状态文案使用：生产中、待审核、部分已通过、全部已通过、生成中、失败。
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd frontend && npm test -- --run src/pages/BatchDetailPage.test.tsx`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add frontend/src/pages/BatchListPage.tsx frontend/src/pages/BatchDetailPage.tsx frontend/src/pages/BatchDetailPage.test.tsx
@@ -1367,7 +1367,7 @@ git commit -m "feat: show batch progress and review queue"
 - Consumes: `GET /api/batches/{id}` 中的帖子详情、`POST /api/posts/{id}/approve`、`POST /api/posts/{id}/redo`、`GET /api/posts/{id}/download`
 - Produces: 展示标题、正文、标签、封面和 4 张卡片；通过或重做；已通过后可下载
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -1388,21 +1388,21 @@ test("pending post shows approve and redo only", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd frontend && npm test -- --run src/pages/PostReviewPage.test.tsx`
 Expected: FAIL with 页面不存在
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 重做弹层提供三个选项：只重做文案、只重做配图、整条重做。页面不提供编辑框。
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd frontend && npm test -- --run src/pages/PostReviewPage.test.tsx`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add frontend/src/pages/PostReviewPage.tsx frontend/src/pages/PostReviewPage.test.tsx
@@ -1422,7 +1422,7 @@ git commit -m "feat: review posts with approve redo and download"
 - Consumes: `GET /api/batches`、`GET /api/batches/{id}/export`
 - Produces: 历史库可打开旧批次；已通过内容可再次导出
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -1440,21 +1440,21 @@ test("history shows promo type and open action", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd frontend && npm test -- --run src/pages/HistoryPage.test.tsx`
 Expected: FAIL with 页面不存在
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 历史卡片展示宣传类型、对象名称、状态、时间。打开后进入批次详情，已通过帖子可下载，批次可再次导出。
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd frontend && npm test -- --run src/pages/HistoryPage.test.tsx`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add frontend/src/pages/HistoryPage.tsx frontend/src/pages/HistoryPage.test.tsx frontend/src/pages/BatchDetailPage.tsx
@@ -1473,7 +1473,7 @@ git commit -m "feat: add history library and repeat export"
 - Consumes: 前后端全部接口
 - Produces: 一条可重复的本地验收路径
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 from fastapi.testclient import TestClient
@@ -1484,12 +1484,12 @@ def test_health_still_ok():
     assert client.get("/api/health").json()["status"] == "ok"
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `cd backend && python -m pytest tests/test_smoke.py tests/test_health.py -v`
 Expected: 若前面任务完成，这一步应已能跑；若失败，先修健康检查
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 `README.md` 写明：
 
@@ -1511,12 +1511,12 @@ cd frontend && npm install && npm run dev
 5. 到历史库重新打开该批次并再次导出
 6. 用 DBView 确认 `demo1` 里出现 `cw_*` 表，且 `sns_user` 仍在
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `cd backend && python -m pytest -v && cd ../frontend && npm test -- --run`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add README.md backend/tests/test_smoke.py
