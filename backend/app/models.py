@@ -55,6 +55,7 @@ class Post(Base):
     status: Mapped[str] = mapped_column(String(32), default="generating")
     error_message: Mapped[str] = mapped_column(Text, default="")
     batch: Mapped["Batch"] = relationship(back_populates="posts")
+    topic: Mapped["Topic"] = relationship()
     images: Mapped[list["PostImage"]] = relationship(back_populates="post")
     revisions: Mapped[list["PostRevision"]] = relationship(back_populates="post")
 
