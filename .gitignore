@@ -3,6 +3,13 @@ node_modules/
 dist/
 __pycache__/
 .env
-data/uploads/
-data/generated/
+data/uploads/*
+data/generated/*
+!data/uploads/.gitkeep
+!data/generated/.gitkeep
 .DS_Store
+*.pyc
+.pytest_cache/
+backend/.venv/
+frontend/coverage/
+*.db
