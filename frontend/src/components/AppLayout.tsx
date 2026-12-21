@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 const NAV = [
   { to: "/", label: "生产批次", end: true },
   { to: "/batches/new", label: "新建生产" },
+  { to: "/library", label: "素材库" },
   { to: "/history", label: "历史库" },
 ];
 

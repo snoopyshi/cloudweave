@@ -5,8 +5,10 @@ __pycache__/
 .env
 data/uploads/*
 data/generated/*
+data/library/*
 !data/uploads/.gitkeep
 !data/generated/.gitkeep
+!data/library/.gitkeep
 .DS_Store
 *.pyc
 .pytest_cache/

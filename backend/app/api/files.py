@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import PostImage, ReferenceImage
+from app.models import AlbumImage, PostImage, ReferenceImage
 
 router = APIRouter()
 
@@ -32,4 +32,12 @@ def get_reference_image(image_id: int, db: Session = Depends(get_db)):
     image = db.get(ReferenceImage, image_id)
     if image is None:
         raise HTTPException(status_code=404, detail="参考图不存在")
+    return _serve(image.file_path, image.original_name)
+
+
+@router.get("/api/library/{image_id}")
+def get_library_image(image_id: int, db: Session = Depends(get_db)):
+    image = db.get(AlbumImage, image_id)
+    if image is None:
+        raise HTTPException(status_code=404, detail="素材图不存在")
     return _serve(image.file_path, image.original_name)

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   BatchDetail,
+  IMAGE_SOURCE_LABELS,
   PROMO_LABELS,
   exportBatchUrl,
   fetchBatch,
@@ -22,6 +23,8 @@ type BatchLike = {
   topics?: BatchDetail["topics"];
   posts?: Array<{ id: number; title: string; status: string; usage?: UsageSummary }>;
   usage?: UsageSummary;
+  image_source?: string;
+  error_message?: string;
 };
 
 function BatchDetailView({ batch }: { batch: BatchLike }) {
@@ -54,6 +57,8 @@ function BatchDetailView({ batch }: { batch: BatchLike }) {
       <div className="panel">
         <h3>本批用量</h3>
         <UsageText usage={batch.usage} />
+        <p className="muted">{IMAGE_SOURCE_LABELS[batch.image_source || "generate"] || "生成配图"}</p>
+        {batch.error_message ? <p className="error-text">{batch.error_message}</p> : null}
       </div>
 
       {producing ? (

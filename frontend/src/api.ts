@@ -16,6 +16,23 @@ export type BatchSummary = {
   status: string;
   created_at: string;
   usage?: UsageSummary;
+  image_source?: "generate" | "library" | string;
+  error_message?: string;
+};
+
+export type AlbumImage = {
+  id: number;
+  original_name: string;
+  file_path?: string;
+  url: string;
+};
+
+export type Album = {
+  id: number;
+  name: string;
+  image_count: number;
+  created_at?: string | null;
+  images: AlbumImage[];
 };
 
 export type PostImage = {
@@ -88,6 +105,41 @@ export async function fetchPost(id: number) {
   return parse<Post>(await fetch(`/api/posts/${id}`));
 }
 
+export async function fetchAlbums() {
+  return parse<Album[]>(await fetch("/api/albums"));
+}
+
+export async function createAlbum(name: string) {
+  return parse<Album>(
+    await fetch("/api/albums", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    })
+  );
+}
+
+export async function renameAlbum(id: number, name: string) {
+  return parse<Album>(
+    await fetch(`/api/albums/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    })
+  );
+}
+
+export async function uploadAlbumImages(id: number, files: FileList | File[]) {
+  const form = new FormData();
+  Array.from(files).forEach((file) => form.append("files", file));
+  return parse<Album>(
+    await fetch(`/api/albums/${id}/images`, {
+      method: "POST",
+      body: form,
+    })
+  );
+}
+
 export async function createBatch(form: FormData) {
   return parse<BatchSummary>(
     await fetch("/api/batches", {
@@ -134,4 +186,9 @@ export const STATUS_LABELS: Record<string, string> = {
   generating: "生成中",
   redoing: "重做中",
   failed: "失败",
+};
+
+export const IMAGE_SOURCE_LABELS: Record<string, string> = {
+  generate: "生成配图",
+  library: "素材库组帖",
 };

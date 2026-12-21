@@ -14,5 +14,8 @@ def test_create_cw_tables_only():
         "cw_post_image",
         "cw_post_revision",
         "cw_usage_record",
+        "cw_album",
+        "cw_album_image",
+        "cw_batch_route",
     }
     assert "sns_user" not in tables

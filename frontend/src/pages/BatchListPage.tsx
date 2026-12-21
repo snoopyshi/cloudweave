@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { BatchSummary, PROMO_LABELS, fetchBatches } from "../api";
+import { BatchSummary, IMAGE_SOURCE_LABELS, PROMO_LABELS, fetchBatches } from "../api";
 import StatusBadge from "../components/StatusBadge";
 import UsageText from "../components/UsageText";
 
@@ -40,6 +40,7 @@ export default function BatchListPage() {
               <p>
                 {batch.requested_count} 条 · {batch.created_at?.replace("T", " ").slice(0, 16)}
               </p>
+              <p className="muted">{IMAGE_SOURCE_LABELS[batch.image_source || "generate"] || "生成配图"}</p>
               <UsageText usage={batch.usage} />
             </Link>
           ))}

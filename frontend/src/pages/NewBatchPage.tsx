@@ -46,14 +46,17 @@ export default function NewBatchPage() {
   const [visualBrief, setVisualBrief] = useState("");
   const [requestedCount, setRequestedCount] = useState("1");
   const [files, setFiles] = useState<FileList | null>(null);
+  const [imageSource, setImageSource] = useState<"generate" | "library" | "">("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const labels = FIELDS[promoType];
 
   const canSubmit = useMemo(() => {
     const count = Number(requestedCount);
+    const pathReady = promoType !== "school" || imageSource === "generate" || imageSource === "library";
     return (
       Boolean(promoType) &&
+      pathReady &&
       subjectName.trim() !== "" &&
       coreMessage.trim() !== "" &&
       audience.trim() !== "" &&
@@ -61,7 +64,7 @@ export default function NewBatchPage() {
       count >= 1 &&
       count <= 20
     );
-  }, [promoType, subjectName, coreMessage, audience, visualBrief, requestedCount]);
+  }, [promoType, imageSource, subjectName, coreMessage, audience, visualBrief, requestedCount]);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -75,6 +78,7 @@ export default function NewBatchPage() {
     form.set("audience", audience.trim());
     form.set("visual_brief", visualBrief.trim());
     form.set("requested_count", requestedCount);
+    form.set("image_source", promoType === "school" ? imageSource : "generate");
     Array.from(files || []).forEach((file) => form.append("references", file));
     try {
       const batch = await createBatch(form);
@@ -103,13 +107,37 @@ export default function NewBatchPage() {
                 key={item.id}
                 type="button"
                 className={item.id === promoType ? "type-btn active" : "type-btn"}
-                onClick={() => setPromoType(item.id)}
+                onClick={() => {
+                  setPromoType(item.id);
+                  if (item.id !== "school") setImageSource("");
+                }}
               >
                 {item.label}
               </button>
             ))}
           </div>
         </div>
+        {promoType === "school" ? (
+          <div>
+            <p className="muted">请选择出图路径。系统不会根据素材库是否有图自动切换。</p>
+            <div className="type-row">
+              <button
+                type="button"
+                className={imageSource === "generate" ? "type-btn active" : "type-btn"}
+                onClick={() => setImageSource("generate")}
+              >
+                生成配图
+              </button>
+              <button
+                type="button"
+                className={imageSource === "library" ? "type-btn active" : "type-btn"}
+                onClick={() => setImageSource("library")}
+              >
+                素材库组帖
+              </button>
+            </div>
+          </div>
+        ) : null}
         <label>
           {labels.subject}
           <input value={subjectName} onChange={(e) => setSubjectName(e.target.value)} />

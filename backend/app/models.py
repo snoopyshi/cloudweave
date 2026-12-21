@@ -96,3 +96,29 @@ class UsageRecord(Base):
     reference_image_count: Mapped[int] = mapped_column(Integer, default=0)
     success: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class Album(Base):
+    __tablename__ = "cw_album"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(128))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    images: Mapped[list["AlbumImage"]] = relationship(back_populates="album")
+
+
+class AlbumImage(Base):
+    __tablename__ = "cw_album_image"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    album_id: Mapped[int] = mapped_column(ForeignKey("cw_album.id"))
+    file_path: Mapped[str] = mapped_column(String(512))
+    original_name: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    album: Mapped["Album"] = relationship(back_populates="images")
+
+
+class BatchRoute(Base):
+    __tablename__ = "cw_batch_route"
+    batch_id: Mapped[int] = mapped_column(ForeignKey("cw_batch.id"), primary_key=True)
+    image_source: Mapped[str] = mapped_column(String(16), default="generate")
+    matched_album_ids: Mapped[str] = mapped_column(Text, default="")
+    error_message: Mapped[str] = mapped_column(Text, default="")

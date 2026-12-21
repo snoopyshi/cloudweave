@@ -12,4 +12,5 @@ test("renders brand and nav", () => {
   expect(screen.getByText("生产批次")).toBeInTheDocument();
   expect(screen.getByText("新建生产")).toBeInTheDocument();
   expect(screen.getByText("历史库")).toBeInTheDocument();
+  expect(screen.getByText("素材库")).toBeInTheDocument();
 });

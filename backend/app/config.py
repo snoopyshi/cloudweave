@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     litellm_api_base: str = ""
     upload_dir: str = "../data/uploads"
     generated_dir: str = "../data/generated"
+    library_dir: str = "../data/library"
     max_batch_size: int = 20
 
 

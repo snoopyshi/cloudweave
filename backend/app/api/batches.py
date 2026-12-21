@@ -3,14 +3,13 @@ from uuid import uuid4
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response
-from sqlalchemy.orm import Session, selectinload
-
-from sqlalchemy.orm import object_session
+from sqlalchemy.orm import Session, object_session, selectinload
 
 from app.db import get_db
-from app.models import Batch, Post, ReferenceImage
+from app.models import Batch, BatchRoute, Post, ReferenceImage
 from app.services.brief import validate_brief
 from app.services.export import build_batch_zip
+from app.services.library import get_or_create_route
 from app.services.pipeline import run_batch
 from app.services.storage import save_upload
 from app.services.usage import ZERO_USAGE, summarize_batch_usage, summarize_post_usage
@@ -86,7 +85,30 @@ def serialize_batch_summary(batch: Batch) -> dict:
         "status": batch.status,
         "created_at": created,
         "usage": _batch_usage(batch),
+        "image_source": _image_source(batch),
+        "error_message": _batch_error(batch),
     }
+
+
+def _route_for(batch: Batch) -> BatchRoute | None:
+    db = object_session(batch)
+    if db is None:
+        return None
+    return db.get(BatchRoute, batch.id)
+
+
+def _image_source(batch: Batch) -> str:
+    route = _route_for(batch)
+    if route is None:
+        return "generate"
+    return route.image_source or "generate"
+
+
+def _batch_error(batch: Batch) -> str:
+    route = _route_for(batch)
+    if route is None:
+        return ""
+    return route.error_message or ""
 
 
 def serialize_batch_detail(batch: Batch) -> dict:
@@ -144,6 +166,7 @@ async def create_batch(
     audience: str = Form(""),
     visual_brief: str = Form(""),
     requested_count: str = Form("0"),
+    image_source: str = Form(""),
     references: list[UploadFile] | None = File(None),
     db: Session = Depends(get_db),
 ):
@@ -161,6 +184,15 @@ async def create_batch(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    source = (image_source or "").strip()
+    if brief["promo_type"] == "school":
+        if source not in {"generate", "library"}:
+            raise HTTPException(status_code=400, detail="学校或机构宣传必须选择生成配图或素材库组帖路径")
+    else:
+        if source == "library":
+            raise HTTPException(status_code=400, detail="素材库组帖只用于学校或机构宣传")
+        source = "generate"
+
     batch = Batch(
         promo_type=brief["promo_type"],
         subject_name=brief["subject_name"],
@@ -173,6 +205,8 @@ async def create_batch(
     db.add(batch)
     db.commit()
     db.refresh(batch)
+    get_or_create_route(db, batch.id, source)
+    db.commit()
 
     for upload in references or []:
         if not upload.filename:

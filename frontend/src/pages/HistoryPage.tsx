@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BatchSummary, PROMO_LABELS, exportBatchUrl, fetchBatches } from "../api";
+import { BatchSummary, IMAGE_SOURCE_LABELS, PROMO_LABELS, exportBatchUrl, fetchBatches } from "../api";
 import StatusBadge from "../components/StatusBadge";
 import UsageText from "../components/UsageText";
 
@@ -27,6 +27,7 @@ function HistoryView({ batches }: { batches: HistoryBatch[] }) {
               </div>
               <h2>{batch.subject_name}</h2>
               <p className="muted">{batch.created_at?.replace("T", " ").slice(0, 16)}</p>
+              <p className="muted">{IMAGE_SOURCE_LABELS[batch.image_source || "generate"] || "生成配图"}</p>
               <UsageText usage={batch.usage} />
               <div className="row-between">
                 <a className="primary-btn" href={`/batches/${batch.id}`}>

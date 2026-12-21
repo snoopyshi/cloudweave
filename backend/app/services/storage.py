@@ -22,3 +22,11 @@ def save_generated(batch_id: int, post_id: int, name: str, content: bytes) -> st
     path = folder / _safe_name(name)
     path.write_bytes(content)
     return str(path)
+
+
+def save_library(album_id: int, filename: str, content: bytes) -> str:
+    folder = Path(settings.library_dir) / f"album-{album_id}"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / _safe_name(filename)
+    path.write_bytes(content)
+    return str(path)

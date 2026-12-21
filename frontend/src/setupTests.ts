@@ -12,6 +12,12 @@ beforeEach(() => {
           headers: { "Content-Type": "application/json" },
         });
       }
+      if (url.includes("/api/albums") && !url.match(/\/api\/albums\/\d+/)) {
+        return new Response(JSON.stringify([]), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
       return new Response(JSON.stringify({ detail: "unmocked" }), {
         status: 404,
         headers: { "Content-Type": "application/json" },

@@ -34,7 +34,7 @@ def refresh_batch_status(db, batch_id: int) -> None:
         return
     posts = db.query(Post).filter_by(batch_id=batch_id).all()
     if not posts:
-        if batch.status != "producing":
+        if batch.status not in {"producing", "failed"}:
             batch.status = "pending_review"
         return
     statuses = {post.status for post in posts}

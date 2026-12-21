@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect
 
+from app.api.albums import router as albums_router
 from app.api.batches import router as batches_router
 from app.api.files import router as files_router
 from app.api.posts import router as posts_router
@@ -35,6 +36,7 @@ app.add_middleware(
 app.include_router(batches_router)
 app.include_router(posts_router)
 app.include_router(files_router)
+app.include_router(albums_router)
 
 
 @app.get("/api/health")
