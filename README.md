@@ -10,6 +10,7 @@
 - Node.js 18+
 - 正式数据写入 MySQL `demo1`。新表一律 `cw_` 前缀，不会改动已有表 `sns_user`
 - 文案模型和图片模型通过 LiteLLM 以 Python 库方式调用，不单独部署 Proxy
+- 默认接入火山方舟。文案用 `volcengine/doubao-seed-2-1-pro-260628`，配图用 `volcengine/doubao-seedream-5-5-261028`
 
 没有 MySQL 密码或模型密钥时，后端仍可启动；单元测试使用 SQLite 和 mock 的 LiteLLM 客户端。真实 `demo1` 联调和真实出图需要自行填写 `.env`。
 
@@ -17,13 +18,11 @@
 
 ```bash
 cp .env.example .env
-# 编辑 .env，填入 DATABASE_URL、LITELLM_API_KEY 等，不要把真实密码提交进仓库
+# 编辑 .env，填入 DATABASE_URL、ARK_API_KEY 等，不要把真实密码提交进仓库
+# 如果方舟控制台给的是 Endpoint ID，把 TEXT_MODEL / IMAGE_MODEL 改成 volcengine/<Endpoint ID>
 
 cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-uvicorn app.main:app --reload --port 8000
+uv run uvicorn app.main:app --reload --port 8000
 ```
 
 另开一个终端：
@@ -47,8 +46,7 @@ MySQL 只保存路径和元数据。
 
 ```bash
 cd backend
-source .venv/bin/activate
-python -m pytest -v
+uv run python -m pytest -v
 
 cd ../frontend
 npm test -- --run
