@@ -5,6 +5,7 @@ from pathlib import Path
 from litellm import completion, image_generation
 
 from app.config import settings
+from app.services.usage import extract_token_usage, persist_call_usage
 
 _IMAGE_FORMATS = {
     ".jpg": "jpeg",
@@ -60,8 +61,27 @@ def complete_json(prompt: str) -> dict:
     if not _is_volcengine(settings.text_model):
         kwargs["response_format"] = {"type": "json_object"}
     kwargs.update(_auth_kwargs())
-    result = completion(**kwargs)
-    return _parse_json_content(result.choices[0].message.content)
+    result = None
+    try:
+        result = completion(**kwargs)
+        parsed = _parse_json_content(result.choices[0].message.content)
+        input_tokens, output_tokens = extract_token_usage(result)
+        persist_call_usage(
+            model_name=settings.text_model,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            success=True,
+        )
+        return parsed
+    except Exception:
+        input_tokens, output_tokens = extract_token_usage(result) if result is not None else (0, 0)
+        persist_call_usage(
+            model_name=settings.text_model,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            success=False,
+        )
+        raise
 
 
 def generate_image(prompt: str, reference_paths: list[str]) -> bytes:
@@ -80,16 +100,40 @@ def generate_image(prompt: str, reference_paths: list[str]) -> bytes:
     if encoded_refs:
         kwargs["image"] = encoded_refs
     kwargs.update(_auth_kwargs())
-    result = image_generation(**kwargs)
-    item = result.data[0]
-    b64_json = getattr(item, "b64_json", None)
-    if b64_json:
-        return base64.b64decode(b64_json)
-    url = getattr(item, "url", None)
-    if url:
-        import httpx
+    result = None
+    try:
+        result = image_generation(**kwargs)
+        item = result.data[0]
+        b64_json = getattr(item, "b64_json", None)
+        if b64_json:
+            image_bytes = base64.b64decode(b64_json)
+        else:
+            url = getattr(item, "url", None)
+            if not url:
+                raise ValueError("图片模型未返回可用图像数据")
+            import httpx
 
-        response = httpx.get(url, timeout=60)
-        response.raise_for_status()
-        return response.content
-    raise ValueError("图片模型未返回可用图像数据")
+            response = httpx.get(url, timeout=60)
+            response.raise_for_status()
+            image_bytes = response.content
+        input_tokens, output_tokens = extract_token_usage(result)
+        persist_call_usage(
+            model_name=settings.image_model,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            image_count=1,
+            reference_image_count=len(reference_paths),
+            success=True,
+        )
+        return image_bytes
+    except Exception:
+        input_tokens, output_tokens = extract_token_usage(result) if result is not None else (0, 0)
+        persist_call_usage(
+            model_name=settings.image_model,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            image_count=0,
+            reference_image_count=len(reference_paths),
+            success=False,
+        )
+        raise

@@ -5,12 +5,15 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPExcepti
 from fastapi.responses import Response
 from sqlalchemy.orm import Session, selectinload
 
+from sqlalchemy.orm import object_session
+
 from app.db import get_db
 from app.models import Batch, Post, ReferenceImage
 from app.services.brief import validate_brief
 from app.services.export import build_batch_zip
 from app.services.pipeline import run_batch
 from app.services.storage import save_upload
+from app.services.usage import ZERO_USAGE, summarize_batch_usage, summarize_post_usage
 
 router = APIRouter()
 
@@ -52,10 +55,25 @@ def serialize_post(post: Post, include_revisions: bool = True) -> dict:
         "status": post.status,
         "error_message": post.error_message,
         "images": [serialize_image(image) for image in images],
+        "usage": _post_usage(post),
     }
     if include_revisions:
         payload["revisions"] = [serialize_revision(item) for item in post.revisions]
     return payload
+
+
+def _batch_usage(batch: Batch) -> dict:
+    db = object_session(batch)
+    if db is None:
+        return dict(ZERO_USAGE)
+    return summarize_batch_usage(db, batch.id)
+
+
+def _post_usage(post: Post) -> dict:
+    db = object_session(post)
+    if db is None:
+        return dict(ZERO_USAGE)
+    return summarize_post_usage(db, post.id)
 
 
 def serialize_batch_summary(batch: Batch) -> dict:
@@ -67,6 +85,7 @@ def serialize_batch_summary(batch: Batch) -> dict:
         "requested_count": batch.requested_count,
         "status": batch.status,
         "created_at": created,
+        "usage": _batch_usage(batch),
     }
 
 

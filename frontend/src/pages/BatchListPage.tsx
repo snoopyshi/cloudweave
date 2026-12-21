@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BatchSummary, PROMO_LABELS, fetchBatches } from "../api";
 import StatusBadge from "../components/StatusBadge";
+import UsageText from "../components/UsageText";
 
 export default function BatchListPage() {
   const [batches, setBatches] = useState<BatchSummary[]>([]);
@@ -39,6 +40,7 @@ export default function BatchListPage() {
               <p>
                 {batch.requested_count} 条 · {batch.created_at?.replace("T", " ").slice(0, 16)}
               </p>
+              <UsageText usage={batch.usage} />
             </Link>
           ))}
         </div>

@@ -7,6 +7,7 @@ import {
   fetchBatch,
 } from "../api";
 import StatusBadge from "../components/StatusBadge";
+import UsageText, { UsageSummary } from "../components/UsageText";
 
 type BatchLike = {
   id: number;
@@ -19,7 +20,8 @@ type BatchLike = {
   visual_brief?: string;
   references?: BatchDetail["references"];
   topics?: BatchDetail["topics"];
-  posts?: Array<{ id: number; title: string; status: string }>;
+  posts?: Array<{ id: number; title: string; status: string; usage?: UsageSummary }>;
+  usage?: UsageSummary;
 };
 
 function BatchDetailView({ batch }: { batch: BatchLike }) {
@@ -49,8 +51,13 @@ function BatchDetailView({ batch }: { batch: BatchLike }) {
         </div>
       </header>
 
+      <div className="panel">
+        <h3>本批用量</h3>
+        <UsageText usage={batch.usage} />
+      </div>
+
       {producing ? (
-        <div className="panel">
+        <div className="panel" style={{ marginTop: 16 }}>
           <h2>正在生产</h2>
           <p className="muted">
             已完成 {doneCount} / {batch.requested_count || posts.length || 0} 条。页面每 2 秒刷新一次。
@@ -92,6 +99,7 @@ function BatchDetailView({ batch }: { batch: BatchLike }) {
               <h3>{post.title || "未命名帖子"}</h3>
               <StatusBadge status={post.status} />
             </div>
+            <UsageText usage={post.usage} />
             <div className="row-between">
               {post.status === "pending_review" || post.status === "failed" ? (
                 <a className="primary-btn" href={`/posts/${post.id}`}>

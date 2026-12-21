@@ -4,6 +4,7 @@ from app.ai.topics import generate_topics
 from app.db import SessionLocal
 from app.models import Batch, Post, PostImage, ReferenceImage, Topic
 from app.services.review import refresh_batch_status, replace_post_images
+from app.services.usage import usage_scope
 
 
 def run_batch(batch_id: int) -> None:
@@ -32,7 +33,8 @@ def _run_batch(batch_id: int, db) -> None:
     brief = _brief_from_batch(batch)
     refs = [row.file_path for row in db.query(ReferenceImage).filter_by(batch_id=batch_id)]
     try:
-        topics = generate_topics(brief)
+        with usage_scope(batch_id=batch_id, call_type="topics"):
+            topics = generate_topics(brief)
     except Exception:
         batch.status = "pending_review"
         db.commit()
@@ -44,9 +46,12 @@ def _run_batch(batch_id: int, db) -> None:
         post = Post(batch_id=batch_id, topic_id=topic.id, status="generating")
         db.add(post)
         db.flush()
+        db.commit()
         try:
-            copy = generate_copy(brief, topic_title)
-            images = generate_post_images(brief, topic_title, copy, batch_id, post.id, refs)
+            with usage_scope(batch_id=batch_id, post_id=post.id, call_type="copy"):
+                copy = generate_copy(brief, topic_title)
+            with usage_scope(batch_id=batch_id, post_id=post.id, call_type="image"):
+                images = generate_post_images(brief, topic_title, copy, batch_id, post.id, refs)
             post.title = copy["title"]
             post.body = copy["body"]
             post.tags = ",".join(copy["tags"])
@@ -85,12 +90,14 @@ def _run_redo(post_id: int, mode: str, db) -> None:
             "tags": [item for item in (post.tags or "").split(",") if item],
         }
         if mode in {"copy", "all"}:
-            copy = generate_copy(brief, topic_title)
+            with usage_scope(batch_id=batch.id, post_id=post.id, call_type="copy", is_redo=True):
+                copy = generate_copy(brief, topic_title)
             post.title = copy["title"]
             post.body = copy["body"]
             post.tags = ",".join(copy["tags"])
         if mode in {"images", "all"}:
-            images = generate_post_images(brief, topic_title, copy, batch.id, post.id, refs)
+            with usage_scope(batch_id=batch.id, post_id=post.id, call_type="image", is_redo=True):
+                images = generate_post_images(brief, topic_title, copy, batch.id, post.id, refs)
             replace_post_images(db, post, images)
         post.status = "pending_review"
         post.error_message = ""

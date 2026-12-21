@@ -1,5 +1,13 @@
 export type PromoType = "product" | "brand" | "school" | "topic";
 
+export type UsageSummary = {
+  text_calls: number;
+  input_tokens: number;
+  output_tokens: number;
+  image_count: number;
+  reference_image_count: number;
+};
+
 export type BatchSummary = {
   id: number;
   promo_type: PromoType | string;
@@ -7,6 +15,7 @@ export type BatchSummary = {
   requested_count: number;
   status: string;
   created_at: string;
+  usage?: UsageSummary;
 };
 
 export type PostImage = {
@@ -37,6 +46,7 @@ export type Post = {
   error_message: string;
   images: PostImage[];
   revisions?: PostRevision[];
+  usage?: UsageSummary;
 };
 
 export type BatchDetail = BatchSummary & {

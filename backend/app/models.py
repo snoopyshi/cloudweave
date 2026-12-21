@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 def utcnow() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -80,3 +80,19 @@ class PostRevision(Base):
     image_snapshot: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     post: Mapped["Post"] = relationship(back_populates="revisions")
+
+
+class UsageRecord(Base):
+    __tablename__ = "cw_usage_record"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    batch_id: Mapped[int] = mapped_column(ForeignKey("cw_batch.id"))
+    post_id: Mapped[int | None] = mapped_column(ForeignKey("cw_post.id"), nullable=True)
+    call_type: Mapped[str] = mapped_column(String(16))
+    is_redo: Mapped[bool] = mapped_column(Boolean, default=False)
+    model_name: Mapped[str] = mapped_column(String(128), default="")
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    image_count: Mapped[int] = mapped_column(Integer, default=0)
+    reference_image_count: Mapped[int] = mapped_column(Integer, default=0)
+    success: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

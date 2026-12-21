@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BatchSummary, PROMO_LABELS, exportBatchUrl, fetchBatches } from "../api";
 import StatusBadge from "../components/StatusBadge";
+import UsageText from "../components/UsageText";
 
 type HistoryBatch = Pick<BatchSummary, "id" | "promo_type" | "subject_name" | "status"> &
   Partial<BatchSummary>;
@@ -26,6 +27,7 @@ function HistoryView({ batches }: { batches: HistoryBatch[] }) {
               </div>
               <h2>{batch.subject_name}</h2>
               <p className="muted">{batch.created_at?.replace("T", " ").slice(0, 16)}</p>
+              <UsageText usage={batch.usage} />
               <div className="row-between">
                 <a className="primary-btn" href={`/batches/${batch.id}`}>
                   打开批次
